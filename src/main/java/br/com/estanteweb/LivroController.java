@@ -98,12 +98,22 @@ public class LivroController {
     }
 
     @GetMapping("/livros/html")
-    public String livrosHtml(@RequestParam(required = false) String ordem, Model model) {
-        if (ordem == null) {
-            model.addAttribute("livros", repositorio.listarTodos());
-        } else {
+    public String livrosHtml(
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) String ordem,
+            Model model) {
+
+        boolean semBusca = (q == null || q.isBlank());
+
+        if (semBusca && ordem != null) {
             model.addAttribute("livros", repositorio.listarOrdenadoPor(ordem));
+        } else {
+            // Com q ausente ou em branco, o próprio método devolve o acervo inteiro
+            model.addAttribute("livros", repositorio.buscarPorTitulo(q));
         }
+
+        // Devolve o termo para o campo de busca continuar preenchido
+        model.addAttribute("q", q == null ? "" : q);
         return "livros";
     }
 

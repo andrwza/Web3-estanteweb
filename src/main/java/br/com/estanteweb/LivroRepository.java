@@ -58,6 +58,28 @@ public class LivroRepository {
         return livros;
     }
 
+    // Livros cujo título contém o termo. Sem termo (null ou em branco), devolve o acervo inteiro.
+    // Os curingas % fazem parte do VALOR do parâmetro; o comando só tem o marcador ?, fora de aspas.
+    public List<Livro> buscarPorTitulo(String termo) {
+
+        if (termo == null || termo.isBlank()) {
+            return listarTodos();
+        }
+
+        String sql = "SELECT * FROM livro WHERE titulo LIKE ?";
+        String padrao = "%" + termo.trim() + "%";
+
+        List<Map<String, Object>> linhas = jdbcTemplate.queryForList(sql, padrao);
+
+        List<Livro> livros = new ArrayList<>();
+
+        for (Map<String, Object> linha : linhas) {
+            livros.add(Livro.deMap(linha));
+        }
+
+        return livros;
+    }
+
     public int contarLivros() {
         String sql = "SELECT COUNT(*) FROM livro";
         return jdbcTemplate.queryForObject(sql, Integer.class);
