@@ -100,20 +100,22 @@ public class LivroController {
     @GetMapping("/livros/html")
     public String livrosHtml(
             @RequestParam(required = false) String q,
+            @RequestParam(required = false) String autor,
             @RequestParam(required = false) String ordem,
             Model model) {
 
-        boolean semBusca = (q == null || q.isBlank());
+        boolean semBusca = (q == null || q.isBlank()) && (autor == null || autor.isBlank());
 
         if (semBusca && ordem != null) {
             model.addAttribute("livros", repositorio.listarOrdenadoPor(ordem));
         } else {
-            // Com q ausente ou em branco, o próprio método devolve o acervo inteiro
-            model.addAttribute("livros", repositorio.buscarPorTitulo(q));
+            // Filtros ausentes ou em branco são ignorados; sem nenhum, vem o acervo inteiro
+            model.addAttribute("livros", repositorio.buscar(q, autor));
         }
 
-        // Devolve o termo para o campo de busca continuar preenchido
+        // Devolve os termos para os campos continuarem preenchidos
         model.addAttribute("q", q == null ? "" : q);
+        model.addAttribute("autor", autor == null ? "" : autor);
         return "livros";
     }
 

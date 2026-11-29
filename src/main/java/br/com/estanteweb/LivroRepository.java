@@ -59,17 +59,30 @@ public class LivroRepository {
     }
 
     // Livros cujo título contém o termo. Sem termo (null ou em branco), devolve o acervo inteiro.
-    // Os curingas % fazem parte do VALOR do parâmetro; o comando só tem o marcador ?, fora de aspas.
     public List<Livro> buscarPorTitulo(String termo) {
+        return buscar(termo, null);
+    }
 
-        if (termo == null || termo.isBlank()) {
-            return listarTodos();
+    // Monta UM comando só, por partes, com os filtros que de fato chegaram.
+    // Regra: cada "?" acrescentado ao comando ganha, na mesma hora e na mesma ordem,
+    // o seu valor na lista de parâmetros. Os curingas % vão no VALOR, nunca no comando.
+    public List<Livro> buscar(String termo, String autor) {
+
+        StringBuilder sql = new StringBuilder("SELECT * FROM livro WHERE 1 = 1");
+        List<Object> valores = new ArrayList<>();
+
+        if (termo != null && !termo.isBlank()) {
+            sql.append(" AND titulo LIKE ?");
+            valores.add("%" + termo.trim() + "%");
         }
 
-        String sql = "SELECT * FROM livro WHERE titulo LIKE ?";
-        String padrao = "%" + termo.trim() + "%";
+        if (autor != null && !autor.isBlank()) {
+            sql.append(" AND autor LIKE ?");
+            valores.add("%" + autor.trim() + "%");
+        }
 
-        List<Map<String, Object>> linhas = jdbcTemplate.queryForList(sql, padrao);
+        List<Map<String, Object>> linhas =
+                jdbcTemplate.queryForList(sql.toString(), valores.toArray());
 
         List<Livro> livros = new ArrayList<>();
 

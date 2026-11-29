@@ -58,8 +58,17 @@ public class SugestaoController {
     }
 
     @GetMapping("/sugestoes")
-    public String listarSugestoes(Model model) {
-        model.addAttribute("sugestoes", repository.listarTodas());
+    public String listarSugestoes(
+            @RequestParam(required = false) String nome,
+            @RequestParam(required = false) String livro,
+            Model model) {
+
+        // Filtros ausentes ou em branco são ignorados; sem nenhum, vêm todas
+        model.addAttribute("sugestoes", repository.buscar(nome, livro));
+
+        // Devolve os termos para os campos continuarem preenchidos
+        model.addAttribute("nome", nome == null ? "" : nome);
+        model.addAttribute("livro", livro == null ? "" : livro);
         return "sugestoes";
     }
 }
